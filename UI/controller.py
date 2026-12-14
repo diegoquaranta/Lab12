@@ -60,4 +60,65 @@ class Controller:
 
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO
+    def handle_cammino_minimo(self, e):
+        # Recupero la soglia inserita dall'utente
+        try:
+            soglia = float(self._view.txt_soglia.value)
+        except ValueError:
+            self._view.show_alert("Inserisci una soglia valida.")
+            return
+
+        #Controllo che il grafo sia stato costruito
+        min_p, max_p = self._model.get_edges_weight_min_max()
+
+        if min_p is None:
+            self._view.show_alert("Crea prima il grafo.")
+            return
+
+        # Controllo che la soglia sia nel range consentito
+        if soglia < min_p or soglia > max_p:
+            self._view.show_alert("Soglia fuori range.")
+            return
+
+        # Pulisco la lista dei risultati precedenti
+        self._view.lista_visualizzazione_3.controls.clear()
+
+        # Richiamo il metodo del Model
+        cammino = self._model.find_min_path(soglia)
+
+        # Controllo se esiste un cammino valido
+        if len(cammino) == 0:
+            self._view.lista_visualizzazione_3.controls.append(
+                ft.Text("Nessun cammino valido trovato."))
+
+        else:
+            peso_totale = 0
+
+        # Scorro le coppie di nodi consecutivi del cammino
+        """
+        Scorro le coppie di nodi consecutivi del cammino.
+        Utilizzo len(cammino) - 1 perché un cammino di N nodi
+        contiene N-1 archi. In questo modo, accedendo a i+1,
+        evito di superare l'ultimo indice della lista.
+        """
+        for i in range(len(cammino) - 1):
+            a = cammino[i]
+            b = cammino[i + 1]
+            # Recupero il peso dell'arco
+            peso = self._model.G[a][b]["weight"]
+            peso_totale += peso
+
+            # Stampo i magazzini e il peso dell'arco
+            self._view.lista_visualizzazione_3.controls.append(
+                ft.Text(f"{a} -> {b}: [peso: {peso:.2f}]"))
+
+            """
+            superfluo
+            
+            # Stampo il peso complessivo del cammino
+            self._view.lista_visualizzazione_3.controls.append(
+                ft.Text(f"Peso totale: {peso_totale:.2f}"))
+            """
+
+        self._view.page.update()
 
